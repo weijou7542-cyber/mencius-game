@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>生於憂患，死於安樂｜橫向水墨武俠動作 RPG</title>
+  <style>
+:root{color-scheme:dark;--paper:#f3e2bd;--muted:#c6b89e;--line:#ac8a554d;--red:#9b3b29;--serif:"Songti TC","Noto Serif TC",serif}
+*{box-sizing:border-box}body{margin:0;background:#171e1d;color:var(--paper);font-family:system-ui,sans-serif;overflow:hidden}
+button,select{font:inherit;color:inherit;background:#202723;border:1px solid var(--line);padding:.55rem .75rem;cursor:pointer}button:hover,button:focus-visible,select:focus-visible{border-color:#e9b77f;outline-offset:3px} button{touch-action:manipulation}
+h1,h2,h3,p{margin:0} #gameCanvas{display:block;width:100vw;height:100dvh;touch-action:none}
+.hidden{display:none!important}.glass-panel{background:#17201ff5;border:1px solid var(--line);box-shadow:0 16px 55px #06100c77}
+#startScreen,#sealModal,#codexModal,#endingModal{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#0c151498;z-index:40}
+#startScreen{place-items:center start;background:linear-gradient(90deg,#071611ef,#0918128c 46%,#0918120a 100%);padding:clamp(16px,7vw,110px)}
+#startScreen>section{width:min(100%,540px);max-height:calc(100dvh - 32px);overflow:auto;padding:12px 5px 16px}
+.eyebrow{display:flex;align-items:center;gap:13px;color:#dfbea0;font-size:13px;letter-spacing:.22em}
+.eyebrow::before{content:"孟";display:grid;place-items:center;padding:4px 6px;background:var(--red);color:#fbe3bf;font:700 18px var(--serif);border:1px solid #d58162}
+h1{font:900 clamp(44px,8vw,108px)/1.06 var(--serif);letter-spacing:.025em;margin:.2em 0;text-shadow:0 6px 40px #081310}
+h1 span{color:#e5bc89;display:block}.intro{max-width:400px;font-size:14px;line-height:1.85;color:#e6d7bb}
+.heroes{display:flex;gap:8px;margin:18px 0 12px}.heroes button[aria-pressed="true"]{background:#40372c;border-color:#c5a16f}
+.primary{background:var(--red);border:1px solid #d28863;color:#fff0d0;font:700 19px var(--serif);padding:12px 25px;letter-spacing:.1em}
+.keys{margin:13px 0 0;color:#e0cfac;font-size:12px;line-height:1.65}
+#topHud{position:fixed;inset:12px 12px auto;pointer-events:none;z-index:20}
+#topHud>div{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}#topHud>div>div{pointer-events:auto}
+#topHud>div>div:first-child{display:flex;gap:9px;padding:9px;min-width:205px;font-size:11px}
+#hudRankIcon{font:700 23px var(--serif);align-self:center;background:var(--red);padding:4px}
+#hudRankIcon+div{flex:1}#hudRankIcon+div>div:first-child,#hudRankIcon+div>div>div:first-child{display:flex;justify-content:space-between;gap:6px}
+#hudRankIcon+div>div>div:nth-child(2){height:4px;background:#050e0c;margin:3px 0}#hudHpBar,#hudEaseBar{height:100%;background:#81c9a4}#hudEaseBar{background:#dd9bca}
+#topHud>div>div:nth-child(2){text-align:center;padding:8px 12px}#hudActName{font:700 17px var(--serif)}#hudObjective{font-size:11px;color:var(--muted)}
+#topHud>div>div:last-child{display:flex;gap:4px;font-size:11px}#topHud select{max-width:190px}#muteBtn{min-width:36px}
+#controlsOverlay{position:fixed;inset:auto 12px 12px;pointer-events:none;z-index:22}
+#controlsOverlay>div{display:flex;justify-content:space-between;align-items:end;gap:8px}
+#controlsOverlay>div>div:not(.desktop-keys){display:flex;gap:5px;pointer-events:auto}
+.v-btn{font-size:13px;min-width:45px;min-height:42px;background:#12201fe8;touch-action:none}.v-btn:active{background:#794939}
+.desktop-keys{display:flex;gap:12px;background:#17201fee;padding:7px 12px;font-size:11px;color:#e0cfac}
+#interact{position:fixed;bottom:79px;left:50%;transform:translateX(-50%);z-index:23;padding:10px 16px;background:#4d273e;border-color:#e6a1ca;white-space:nowrap;font-size:13px}
+#sealModal>.glass-panel,#codexModal>.glass-panel,#endingModal>.glass-panel{width:min(100%,660px);max-height:calc(100dvh - 40px);overflow:auto;padding:clamp(15px,4vw,32px)}
+#codexModal{z-index:60}#endingModal{z-index:50}
+#sealModal h2,#codexModal h2,#endingModal h2{font:700 clamp(19px,4vw,31px) var(--serif);margin:.4em 0}#sealTag,#endBadge{color:#dfa07e;font-size:12px}
+#sealContext,#endComment,#codexModal p{line-height:1.65;color:#dfd1b8;margin:.75rem 0;font-size:14px}#sealQuestion{font-size:16px;margin:.7em 0}#sealOptions{display:grid;gap:6px}
+.seal-btn{text-align:left;font-size:14px;line-height:1.45}.seal-btn span:first-child{display:inline-block;color:#efbc8a;margin-right:8px}.seal-btn:disabled{opacity:.42;cursor:default}#sealFeedback{color:#f2a388;font-size:13px;padding-top:9px}
+#codexModal>.glass-panel>div:first-child{display:flex;align-items:start;justify-content:space-between;gap:10px}
+#codexModal .grid,#endingModal .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+#codexModal .grid>div,#endingModal .grid>div,#endWrongList>div{padding:8px;border:1px solid var(--line);font-size:13px}
+#endWrongList{max-height:145px;overflow:auto;margin:8px 0 16px}#endingModal h3{font-size:15px}
+@media(max-width:850px){.desktop-keys{display:none}#topHud>div{flex-wrap:wrap}#topHud>div>div:nth-child(2){order:3}#topHud select{max-width:140px}}
+@media(max-width:530px){#topHud{inset:6px 6px auto}#topHud>div>div:first-child{min-width:151px}#topHud select{display:none}#topHud>div>div:nth-child(2){text-align:left}#controlsOverlay{inset:auto 6px 6px}.v-btn{padding:5px;min-width:41px}}
+  </style>
+</head>
+<body>
+
+  <!-- 全螢幕動作遊戲畫布 -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- 頂部戰鬥 HUD -->
+  <div id="topHud" class="hidden fixed top-0 left-0 right-0 z-30 p-2.5 md:px-5 md:py-3 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 左側：主角境界與雙能量條 -->
+      <div class="glass-panel rounded-xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
+        <div id="hudRankIcon" class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500/30 to-slate-900 border border-amber-400 flex items-center justify-center font-serif-tc font-black text-amber-300 text-lg">
+          劍
+        </div>
+        <div class="space-y-1.5 min-w-[190px] sm:min-w-[240px]">
+          <div class="flex items-center justify-between text-xs">
+            <span id="hudHeroTitle" class="font-bold text-amber-300">墨衣少俠・初境</span>
+            <span id="hudCombo" class="font-mono font-black text-yellow-400">0 COMBO</span>
+          </div>
+          <!-- 心志值 HP -->
+          <div>
+            <div class="flex justify-between text-[11px] leading-none mb-0.5">
+              <span class="text-emerald-400 font-bold">心志值</span>
+              <span id="hudHpText" class="font-mono text-emerald-200">100/100</span>
+            </div>
+            <div class="w-full h-2 bg-gray-950 rounded-full overflow-hidden border border-emerald-900">
+              <div id="hudHpBar" class="h-full bg-gradient-to-r from-emerald-600 to-teal-400 transition-all duration-150" style="width:100%"></div>
+            </div>
+          </div>
+          <!-- 安逸腐蝕度 -->
+          <div>
+            <div class="flex justify-between text-[11px] leading-none mb-0.5">
+              <span class="text-purple-400 font-bold">安逸腐蝕（滿100%即死）</span>
+              <span id="hudEaseText" class="font-mono text-purple-200">0%</span>
+            </div>
+            <div class="w-full h-2 bg-gray-950 rounded-full overflow-hidden border border-purple-900">
+              <div id="hudEaseBar" class="h-full bg-gradient-to-r from-purple-700 to-fuchsia-500 transition-all duration-150" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中央：當前關卡與目標提示 -->
+      <div class="glass-panel rounded-xl px-4 py-2 text-center pointer-events-auto hidden md:block">
+        <div id="hudActName" class="font-serif-tc font-black text-amber-300 text-base tracking-wider">第一幕：竹林六賢道</div>
+        <div id="hudObjective" class="text-xs text-gray-300 mt-0.5">破除 6 座賢臣劍印（0 / 6）</div>
+      </div>
+
+      <!-- 右側：關卡切換、天命寶典、音效 -->
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <select id="stageSelect" onchange="jumpToAct(parseInt(this.value))" class="glass-panel rounded-lg px-2.5 py-2 text-xs font-bold text-amber-200 bg-gray-950 focus:outline-none cursor-pointer">
+          <option value="1">第一幕：竹林六賢道</option>
+          <option value="2">第二幕：四重煉獄崖</option>
+          <option value="3">第三幕：安樂幻境殿</option>
+          <option value="4">第四幕：昏君之影決戰</option>
+        </select>
+        <button onclick="toggleCodex(true)" class="glass-panel hover:border-amber-300 rounded-lg px-3 py-2 text-xs font-bold text-amber-300 flex items-center gap-1.5 transition">
+          
+          <span class="hidden sm:inline">天命寶典</span>
+        </button>
+        <button id="muteBtn" onclick="toggleMute()" class="glass-panel hover:border-amber-300 rounded-lg w-9 h-9 flex items-center justify-center text-amber-300 transition">
+          音效
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 螢幕操作鍵提示與觸控虛擬搖桿 -->
+  <div id="controlsOverlay" class="hidden fixed inset-x-0 bottom-3 z-20 px-4 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex items-end justify-between">
+      <!-- 左下角虛擬方向鍵 -->
+      <div class="flex gap-2.5 pointer-events-auto opacity-80 hover:opacity-100">
+        <button id="btnLeft" class="v-btn w-14 h-14 rounded-2xl flex items-center justify-center text-amber-300 text-xl">
+          ←
+        </button>
+        <button id="btnRight" class="v-btn w-14 h-14 rounded-2xl flex items-center justify-center text-amber-300 text-xl">
+          →
+        </button>
+      </div>
+
+      <!-- 中央鍵盤提示 -->
+      <div class="desktop-keys">
+        <span><kbd class="px-1.5 py-0.5 bg-gray-800 rounded text-amber-300">A / D</kbd> 移動</span>
+        <span><kbd class="px-1.5 py-0.5 bg-gray-800 rounded text-amber-300">W / 空白鍵</kbd> 二段跳躍</span>
+        <span><kbd class="px-1.5 py-0.5 bg-gray-800 rounded text-amber-300">J / Z</kbd> 三連斬・劍氣</span>
+        <span><kbd class="px-1.5 py-0.5 bg-gray-800 rounded text-amber-300">K / X</kbd> 影步閃避（無敵）</span>
+      </div>
+
+      <!-- 右下角動作技能鍵 -->
+      <div class="flex gap-2.5 pointer-events-auto opacity-85 hover:opacity-100">
+        <button id="btnDash" class="v-btn w-14 h-14 rounded-2xl flex flex-col items-center justify-center text-cyan-300">
+          
+          <span class="text-[10px] font-bold">影步</span>
+        </button>
+        <button id="btnJump" class="v-btn w-14 h-14 rounded-2xl flex flex-col items-center justify-center text-emerald-300">
+          
+          <span class="text-[10px] font-bold">跳躍</span>
+        </button>
+        <button id="btnAttack" class="v-btn w-16 h-16 rounded-2xl flex flex-col items-center justify-center text-amber-300 border-amber-400">
+          
+          <span class="text-[11px] font-black">拔刀斬</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 開始標題畫面 Overlay -->
+  <div id="startScreen">
+    <section aria-labelledby="gameTitle">
+      <p class="eyebrow">孟子 · 水墨動作 RPG</p>
+      <h1 id="gameTitle">生於憂患<span>死於安樂</span></h1>
+      <p class="intro">闖竹林、渡赤崖、破幻殿。缺血時，安樂能救你一命，也會侵蝕心志。看準敵人的出招，影步擦身，再回頭反斬。</p>
+      <div class="heroes" aria-label="選擇角色">
+        <button id="style-male" aria-pressed="true" onclick="selectHeroStyle('male')">墨衣少俠</button>
+        <button id="style-female" aria-pressed="false" onclick="selectHeroStyle('female')">青鋒女俠</button>
+      </div>
+      <button class="primary" onclick="startNewGame()">拔劍入陣　→</button>
+      <p class="keys">A / D 移動　·　空白鍵 跳躍　·　J 揮劍　·　K 影步<br>E 取用補給　·　1–4 選答　·　亦可使用螢幕按鍵</p>
+    </section>
+  </div>
+  <button id="interact" class="hidden" onclick="acceptTemptation()">E · 飲安樂酒</button>
+
+  <!-- 子彈時間・破陣斬問答彈窗 (Bullet-Time Sword Seal) -->
+  <div id="sealModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="glass-panel rounded-2xl max-w-2xl w-full p-5 md:p-7 space-y-4 border-2 border-amber-400 shadow-[0_0_50px_rgba(245,158,11,0.35)]">
+      <div class="flex items-center justify-between border-b border-amber-500/30 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded bg-amber-500 text-gray-950 font-black text-xs tracking-wider animate-pulse">
+            子彈時間・破陣斬
+          </span>
+          <h2 id="sealTitle" class="font-serif-tc font-black text-lg md:text-xl text-amber-300">舜發於畎畝之中</h2>
+        </div>
+        <span id="sealTag" class="text-xs text-amber-200/80 font-bold">第一幕・賢臣劍印</span>
+      </div>
+
+      <p id="sealContext" class="text-xs md:text-sm text-gray-300 bg-black/50 p-3 rounded-xl border-l-4 border-amber-500 leading-relaxed"></p>
+
+      <h3 id="sealQuestion" class="text-base md:text-lg font-bold text-white leading-snug"></h3>
+
+      <div id="sealOptions" class="grid grid-cols-1 gap-2.5"></div>
+      <p id="sealFeedback" role="status" class="hidden"></p>
+    </div>
+  </div>
+
+  <!-- 天命寶典 Modal -->
+  <div id="codexModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="glass-panel rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-amber-500/60">
+      <div class="px-5 py-4 border-b border-amber-500/30 flex items-center justify-between bg-black/50">
+        <h2 class="font-serif-tc font-black text-lg md:text-xl text-amber-300">
+          天命寶典・孟子《生於憂患，死於安樂》
+        </h2>
+        <button onclick="toggleCodex(false)" class="w-9 h-9 rounded-lg bg-gray-800 hover:bg-red-800 text-white flex items-center justify-center">
+          關閉
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed">
+        <div class="p-4 rounded-xl bg-black/50 border border-amber-500/25 space-y-1.5">
+          <div class="font-serif-tc font-bold text-amber-300">【課文原文與核心白話】</div>
+          <p class="font-serif-tc text-gray-100">舜發於畎畝之中，傅說舉於版築之間，膠鬲舉於魚鹽之中，管夷吾舉於士，孫叔敖舉於海，百里奚舉於市。</p>
+          <p class="font-serif-tc text-gray-100">故天將降大任於是人也，必先苦其心志，勞其筋骨，餓其體膚，空乏其身，行拂亂其所為，所以動心忍性，曾益其所不能。</p>
+          <p class="font-serif-tc text-gray-100">人恆過，然後能改；困於心，衡於慮，而後作；徵於色，發於聲，而後喻。入則無法家拂士，出則無敵國外患者，國恆亡。然後知生於憂患，而死於安樂也。</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><span class="text-amber-300 font-bold">畎畝（ㄑㄩㄢˇ ㄇㄨˇ）</span>：田間水溝與田壟，泛指田地。</div>
+          <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><span class="text-amber-300 font-bold">傅說（ㄈㄨˋ ㄩㄝˋ）</span>：人名，「說」音ㄩㄝˋ；版築：築牆工作。</div>
+          <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><span class="text-amber-300 font-bold">膠鬲（ㄐㄧㄠ ㄍㄜˊ）</span>：人名，「鬲」音ㄍㄜˊ；魚鹽：販賣魚鹽。</div>
+          <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><span class="text-amber-300 font-bold">舉於「士」</span>：獄官（理官）；<span class="text-amber-300 font-bold">舉於「市」</span>：奴隸市場。</div>
+          <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><span class="text-amber-300 font-bold">行「拂」亂其所為</span>：音ㄈㄨˊ，違背、阻撓。</div>
+          <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><span class="text-amber-300 font-bold">法家「拂」士</span>：通「弼」，音ㄅㄧˋ，輔佐。</div>
+          <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><span class="text-amber-300 font-bold">「曾」益其所不能</span>：通「增」，音ㄗㄥ，增加。</div>
+          <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><span class="text-amber-300 font-bold">「衡」於慮</span>：通「橫」，音ㄏㄥˊ，阻塞不順。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結算戰報 Modal -->
+  <div id="endingModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 space-y-5 border-2 border-amber-400">
+      <div class="text-center space-y-2">
+        <div id="endBadge" class="inline-block px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold tracking-widest">試煉結算</div>
+        <h2 id="endTitle" class="font-serif-tc text-3xl md:text-4xl font-black text-amber-300">【天降大任・一代名相】</h2>
+        <p id="endComment" class="text-gray-200 text-sm max-w-xl mx-auto leading-relaxed"></p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="p-3 rounded-xl bg-gray-900 border border-gray-800">
+          <div class="text-xs text-gray-400">斬魔總分</div>
+          <div id="endScore" class="font-mono text-xl font-black text-amber-300">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-gray-900 border border-gray-800">
+          <div class="text-xs text-gray-400">破陣準確率</div>
+          <div id="endAcc" class="font-mono text-xl font-black text-emerald-400">100%</div>
+        </div>
+        <div class="p-3 rounded-xl bg-gray-900 border border-gray-800">
+          <div class="text-xs text-gray-400">最高連擊</div>
+          <div id="endCombo" class="font-mono text-xl font-black text-yellow-400">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-gray-900 border border-gray-800">
+          <div class="text-xs text-gray-400">安逸腐蝕</div>
+          <div id="endEase" class="font-mono text-xl font-black text-purple-400">0%</div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-serif-tc font-bold text-amber-300 text-base border-b border-amber-500/30 pb-1.5">
+          破陣錯題診斷書
+        </h3>
+        <div id="endWrongList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="flex justify-center gap-4 pt-2">
+        <button onclick="toggleCodex(true)" class="px-5 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-amber-300 font-bold border border-amber-500/40">
+          翻閱天命寶典
+        </button>
+        <button onclick="restartFromModal()" class="px-8 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-yellow-400 text-gray-950 font-serif-tc font-black shadow-lg hover:scale-105 transition">
+          再戰江湖
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Web Audio API 即時武俠音效合成器（刀劍揮砍、受擊、覺醒、破陣）
+    // =========================================================================
+    const SFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!this.ctx && Audio) {
+          try { this.ctx = new Audio(); } catch { /* Audio is optional. */ }
+        }
+      },
+      play(freq, endFreq, type, dur, vol = 0.16) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (e) {}
+      },
+      slash(combo = 1) {
+        this.play(520 + combo * 120, 140, 'triangle', 0.14, 0.18);
+      },
+      swordWave() {
+        this.play(880, 320, 'sine', 0.25, 0.16);
+      },
+      dash() {
+        this.play(320, 90, 'sawtooth', 0.16, 0.12);
+      },
+      jump() {
+        this.play(220, 460, 'sine', 0.14, 0.12);
+      },
+      hitEnemy() {
+        this.play(180, 60, 'square', 0.1, 0.18);
+      },
+      hurt() {
+        this.play(140, 45, 'sawtooth', 0.28, 0.24);
+      },
+      sealBreak() {
+        [523, 659, 784, 1046].forEach((f, i) => {
+          setTimeout(() => this.play(f, f * 1.15, 'triangle', 0.32, 0.18), i * 65);
+        });
+      }
+    };
+
+    function toggleMute() {
+      SFX.muted = !SFX.muted;
+      const button = document.getElementById('muteBtn');
+      button.textContent = SFX.muted ? '靜音' : '音效';
+      button.setAttribute('aria-pressed', String(SFX.muted));
+    }
+
+    // =========================================================================
+    // 2. 國文核心題庫資料（六賢卷軸、四重煉獄覺醒、安樂幻境素養、最終BOSS辯論）
+    // =========================================================================
+    const SAGE_SEALS = [
+      {
+        id: 'shun', name: '舜・畎畝之印', quote: '「舜發於畎畝之中」',
+        context: '舜昔日耕作於歷山之間，歷經艱苦仍秉持孝悌，終被堯帝起用禪讓天下。',
+        q: '「舜發於畎畝之中」的「發」與「畎畝」分別是什麼意思？',
+        options: [
+          '發：被起用、興起；畎畝：田間、田地（畎音ㄑㄩㄢˇ）',
+          '發：出發遠行；畎畝：荒涼的沙漠（畎音ㄑㄩㄢˇ）',
+          '發：發配邊疆；畎畝：朝廷的官署（畎音ㄈㄟˋ）',
+          '發：展現才華；畎畝：繁華的市集（畎音ㄑㄩㄢˇ）'
+        ],
+        ans: 0,
+        buffName: '【畎畝劍氣】解鎖遠程劍氣波！',
+        explain: '「發」指興起、被任用；「畎（ㄑㄩㄢˇ）畝」指田間水溝與田壟，泛指田地。'
+      },
+      {
+        id: 'fuyue', name: '傅說・版築之印', quote: '「傅說舉於版築之間」',
+        context: '（說，音ㄩㄝˋ）傅說原本只是在傅巖築土牆的泥水工，後被商王武丁拔擢為宰相。',
+        q: '關於「傅說舉於版築之間」的讀音與詞義，下列何者正確？',
+        options: [
+          '「說」音ㄩㄝˋ，人名；「版築」指築土牆的勞力工作；「舉」是被舉用',
+          '「說」音ㄕㄨㄛ，遊說；「版築」指雕刻書籍的印刷工作',
+          '「說」音ㄩㄝˋ，喜悅；「版築」指設計皇宮的建築師',
+          '「說」音ㄕㄨㄟˋ，勸說；「版築」指在邊境修築長城'
+        ],
+        ans: 0,
+        buffName: '【版築護體】攻擊力提升 35%！',
+        explain: '「傅說」的「說」音ㄩㄝˋ；「版築」代指築牆工作；「舉」為被動用法「被舉用」。'
+      },
+      {
+        id: 'jiaoge', name: '膠鬲・魚鹽之印', quote: '「膠鬲舉於魚鹽之中」',
+        context: '（鬲，音ㄍㄜˊ）膠鬲曾隱居於市井販賣魚鹽，經周文王舉薦而成為商周重臣。',
+        q: '「膠鬲舉於魚鹽之中」的「鬲」讀音為何？他原本從事什麼工作？',
+        options: [
+          '音ㄍㄜˊ；販賣魚類與食鹽的商販',
+          '音ㄌㄧˋ；掌管全國鹽鐵稅收的官員',
+          '音ㄍㄜˊ；在海邊捕魚的漁夫',
+          '音ㄌㄧˋ；皇宮御膳房的主廚'
+        ],
+        ans: 0,
+        buffName: '【魚鹽之韌】心志值上限 +25 並回血！',
+        explain: '「鬲」作為人名時讀作「ㄍㄜˊ」；膠鬲原本是販賣魚鹽的商人。'
+      },
+      {
+        id: 'guanzi', name: '管夷吾・囚士之印', quote: '「管夷吾舉於士」',
+        context: '管仲曾淪為階下囚被押解回齊國，經鮑叔牙力薦，齊桓公拜其為相，成就春秋霸業。',
+        q: '「管夷吾舉於士」中的「士」字，在文中的正確解釋為何？',
+        options: [
+          '獄官（掌管刑獄的官吏），意指從囚犯身分中被舉用',
+          '太學裡的讀書人、知識分子',
+          '前線作戰的基層士兵',
+          '出生顯赫的貴族士大夫'
+        ],
+        ans: 0,
+        buffName: '【霸佐疾風】移動與影步速度大幅提升！',
+        explain: '「士」在此指「獄官」（理官），意指管仲從獄官手中被釋放並重用。'
+      },
+      {
+        id: 'sunshuao', name: '孫叔敖・滄海之印', quote: '「孫叔敖舉於海」',
+        context: '孫叔敖為避禍隱居於偏遠海濱，楚莊王知其賢能，拔擢他為令尹（宰相）。',
+        q: '孟子在開頭一口氣列舉舜、傅說、膠鬲、管夷吾、孫叔敖、百里奚六人，運用了什麼修辭？',
+        options: [
+          '排比修辭；增強文章氣勢，有力論證「人才皆在憂患中歷練而成」',
+          '誇飾修辭；刻意誇大古人的痛苦來嚇唬國君',
+          '設問修辭；透過反問引起讀者對歷史的懷疑',
+          '頂真修辭；讓前後句子的字詞首尾相連'
+        ],
+        ans: 0,
+        buffName: '【滄海龍吟】劍氣波範圍擴大 50%！',
+        explain: '連續使用結構相似的句式屬於「排比」，能增強語勢並充實論據。'
+      },
+      {
+        id: 'bailixi', name: '百里奚・市井之印', quote: '「百里奚舉於市」',
+        context: '（奚，音ㄒㄧ）百里奚七十多歲時淪落奴隸市場，秦穆公以五張黑羊皮贖回並拜為相。',
+        q: '「百里奚舉於市」中的「市」字，與下列哪個詞語的「市」意思相同？',
+        options: [
+          '門庭若「市」（市場、買賣交易場所）',
+          '「市」長選舉（行政區劃）',
+          '「市」井小民（城市、都市）',
+          '行「市」看漲（行情、價格）'
+        ],
+        ans: 0,
+        buffName: '【五羊神力】心志全滿，通往第二幕傳送門開啟！',
+        explain: '百里奚當時在市場被買賣，「市」指市場；「門庭若市」的「市」亦指市場。'
+      }
+    ];
+
+    const AWAKENING_SEAL = {
+      name: '四重煉獄・天命覺醒祭壇',
+      quote: '「所以動心忍性，曾益其所不能。」',
+      context: '你已穿越苦心志（迷霧）、勞筋骨（落石）、餓體膚（無回血）、行拂亂（逆風）四大煉獄，手中凡鐵即將覺醒為神兵「天將大任劍」！',
+      q: '關於「所以動心忍性，曾益其所不能」的字音與字義，下列何者完全正確？',
+      options: [
+        '「所以」：用來……的方法；「曾」通「增」，音ㄗㄥ，增加的意思',
+        '「所以」：因此、結果；「曾」音ㄘㄥˊ，曾經的意思',
+        '「所以」：所有的東西；「曾」通「贈」，音ㄗㄥˋ，贈送的意思',
+        '「所以」：居住的處所；「忍」音ㄖㄣˋ，殘忍的意思'
+      ],
+      ans: 0,
+      explain: '古漢語「所以」意為「用來……的方法」；「曾」為通假字，通「增」，音ㄗㄥ。'
+    };
+
+    const ILLUSION_SEALS = [
+      {
+        name: '安樂幻境・第一重素養試煉',
+        quote: '【校園情境一】阿豪段考拿了第一名後開始自滿鬆懈，上課滑手機、不寫習作，結果下次段考一落千丈。',
+        context: '幻境中浮現出阿豪沉迷享樂的幻象，唯有以孟子的智慧才能斬破！',
+        q: '阿豪的經歷最適合用課文中的哪一句話來勸戒他？',
+        options: [
+          '生於憂患，死於安樂（處於安逸享樂中容易使人鬆懈敗亡）',
+          '徵於色，發於聲，而後喻（表現在臉色與言語上才明白）',
+          '入則無法家拂士（國內沒有堅守法度的大臣與輔佐賢士）',
+          '管夷吾舉於士（管仲從獄官手中被舉用）'
+        ],
+        ans: 0,
+        explain: '因考好而陷入安逸鬆懈導致退步，正是「死於安樂」的寫照。'
+      },
+      {
+        name: '安樂幻境・第二重素養試煉',
+        quote: '【校園情境二】小美在籃球賽多次失誤被教練糾正後非常難過，回家反覆檢討戰術並苦練，終於在決賽投進致勝球。',
+        context: '挫折沒有擊垮小美，反而化為她進化的養分！',
+        q: '小美「犯錯受挫 → 內心痛苦思索 → 奮發改進」的歷程，最符合哪一段課文？',
+        options: [
+          '人恆過，然後能改；困於心，衡於慮，而後作',
+          '出則無敵國外患者，國恆亡',
+          '餓其體膚，空乏其身，行拂亂其所為',
+          '舜發於畎畝之中，傅說舉於版築之間'
+        ],
+        ans: 0,
+        explain: '「人恆過，然後能改；困於心，衡於慮，而後作」完整描述犯錯後內心困頓思索而奮發振作。'
+      },
+      {
+        name: '安樂幻境・第三重素養試煉',
+        quote: '【必考一字多音】「行拂亂其所為」與「入則無法家拂士」',
+        context: '幻境心魔試圖混淆兩個「拂」字的讀音與意思！',
+        q: '這兩句話中的「拂」字，讀音與字義是否相同？',
+        options: [
+          '不同。前者音ㄈㄨˊ，違背、阻撓；後者通「弼」，音ㄅㄧˋ，輔佐',
+          '相同。兩者皆讀作ㄈㄨˊ，都是違背的意思',
+          '相同。兩者皆讀作ㄅㄧˋ，都是輔佐的意思',
+          '不同。前者音ㄅㄧˋ，輔佐；後者音ㄈㄨˊ，拂袖而去'
+        ],
+        ans: 0,
+        explain: '「行拂亂其所為」的「拂」音ㄈㄨˊ（違背）；「法家拂士」的「拂」通「弼」，音ㄅㄧˋ（輔佐）。'
+      }
+    ];
+
+    const BOSS_SEALS = [
+      {
+        name: '皇城決戰・第一道天命斬印',
+        quote: '昏君之影：「哼！人生苦短，何必自討苦吃？安逸享樂才是真諦！」',
+        context: '你一劍擊碎了昏君的護體魔甲，趁勝追擊發動第一道「破陣斬」！',
+        q: '孟子在本文中是如何從「個人」推論到「國家」的？下列論證結構說明何者正確？',
+        options: [
+          '先舉六位古聖賢歷經憂患而成功的「實例」，再分析「個人」犯錯改過之道，最後類比推論「國家」存亡的道理',
+          '先直接批評當代國君荒淫無道，再舉六位昏君作為反面教材',
+          '全篇皆在描寫孟子周遊列國的辛苦，藉此要求國君賜予高官厚祿',
+          '先討論國家外交危機，再回頭檢討平民百姓不努力耕田的習慣'
+        ],
+        ans: 0,
+        explain: '本文由史實歸納 → 逆境造就人才 → 個人過而能改 → 類比推及國家存亡 → 點出主旨。'
+      },
+      {
+        name: '皇城決戰・第二道天命斬印',
+        quote: '昏君之影：「寡人坐擁萬里江山，國內無人敢反對，國外亦無敵國敢侵犯，豈不千秋萬世？」',
+        context: '昏君仍在執迷不悟！揮出「天將大任劍」斬斷他的荒謬邏輯！',
+        q: '針對昏君「國內無諫臣、國外無強敵」的狀態，孟子給出的嚴厲警告為何？',
+        options: [
+          '入則無法家拂士，出則無敵國外患者，國恆亡',
+          '困於心，衡於慮，而後作；徵於色，發於聲，而後喻',
+          '天將降大任於是人也，必先苦其心志，勞其筋骨',
+          '人恆過，然後能改，曾益其所不能'
+        ],
+        ans: 0,
+        explain: '「入則無法家拂士，出則無敵國外患者，國恆亡」指國內無守法大臣與賢士、國外無敵國與外患，國家常會滅亡。'
+      },
+      {
+        name: '皇城決戰・終極奧義「生於憂患斬」',
+        quote: '昏君之影：「不——！寡人的黑暗王座正在崩塌！究竟什麼才是千古不變的真理？」',
+        context: '金龍劍氣匯聚於劍尖！使出貫穿全篇文眼的最後一擊！',
+        q: '整篇文章畫龍點睛、貫穿全篇的中心主旨句（文眼）是哪一句？',
+        options: [
+          '然後知生於憂患，而死於安樂也',
+          '故天將降大任於是人也',
+          '舜發於畎畝之中，傅說舉於版築之間',
+          '所以動心忍性，曾益其所不能'
+        ],
+        ans: 0,
+        explain: '末句「然後知生於憂患，而死於安樂也」總結全篇，點明全文中心主旨。'
+      }
+    ];
+
+    // =========================================================================
+    // 3. 遊戲引擎與物理狀態
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const priorHeight = canvas.height;
+      const scale = Math.max(1, 500 / window.innerHeight);
+      canvas.width = Math.ceil(window.innerWidth * scale);
+      canvas.height = Math.ceil(window.innerHeight * scale);
+      if (typeof resizeWorld === 'function' && worldReady) resizeWorld(canvas.height - priorHeight);
+    }
+    let worldReady = false;
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const keys = { left: false, right: false, up: false };
+    let gameRunning = false;
+    let gamePaused = false;
+    let hitStopFrames = 0;
+    let screenShake = 0;
+
+    const state = {
+      heroStyle: 'male',
+      act: 1,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      comboTimer: 0,
+      ease: 0, // 安逸腐蝕度 (0 ~ 100)
+      totalAnswered: 0,
+      correctCount: 0,
+      wrongRecords: [],
+      awakened: false, // 第二幕通關後覺醒金龍神兵
+      buffs: {
+        swordWave: false,
+        dmgMult: 1,
+        speedMult: 1,
+        waveScale: 1
+      },
+      sealsBroken: 0,
+      bossPhase: 0
+    };
+
+    const player = {
+      x: 120, y: 300, vx: 0, vy: 0,
+      w: 38, h: 68,
+      facing: 1,
+      hp: 100, maxHp: 100,
+      grounded: false,
+      jumpsLeft: 2,
+      attackTimer: 0,
+      attackCombo: 0,
+      attackHitSet: new Set(),
+      dashTimer: 0,
+      dashCooldown: 0,
+      invulnTimer: 0,
+      animTime: 0,
+      afterimages: []
+    };
+
+    let cameraX = 0;
+    let levelWidth = 3600;
+    let platforms = [];
+    let enemies = [];
+    let scrolls = [];
+    let hazards = [];
+    let temptations = [];
+    let projectiles = [];
+    let particles = [];
+    let floatingTexts = [];
+    let portal = null;
+    let boss = null;
+    let activeSealCallback = null;
+
+    // =========================================================================
+    // 4. 關卡建構器（四幕完全不同的動作關卡地形與機制）
+    // =========================================================================
+    function resizeWorld(delta) {
+      player.y += delta;
+      for (const group of [platforms,enemies,scrolls,temptations,projectiles,particles,floatingTexts,player.afterimages]) {
+        for (const object of group) object.y += delta;
+      }
+      if (portal) portal.y += delta;
+      if (boss) boss.y += delta;
+    }
+
+    function buildAct(actNum) {
+      state.act = actNum;
+      document.getElementById('stageSelect').value = String(actNum);
+      platforms = [];
+      enemies = [];
+      scrolls = [];
+      hazards = [];
+      temptations = [];
+      projectiles = [];
+      particles = [];
+      floatingTexts = [];
+      portal = null;
+      boss = null;
+
+      const groundY = canvas.height - 90;
+      activeSealCallback = null;
+      player.facing = 1;
+      player.jumpsLeft = 2;
+      player.dashTimer = player.dashCooldown = player.attackTimer = player.invulnTimer = 0;
+      player.afterimages = [];
+      player.attackHitSet.clear();
+      state.riposte = 0;
+      document.getElementById('interact').classList.add('hidden');
+      player.x = 120;
+      player.y = groundY - player.h;
+      player.vx = 0;
+      player.vy = 0;
+      cameraX = 0;
+
+      if (actNum === 1) {
+        // 第一幕：竹林六賢道（跑酷跳躍 + 斬殺竹林心魔 + 觸碰6座賢臣卷軸）
+        levelWidth = 2900;
+        state.sealsBroken = 0;
+        platforms.push({ x: -100, y: groundY, w: levelWidth + 300, h: 140, type: 'ground' });
+
+        // 浮空竹台與六賢卷軸
+        const sagePositions = [
+          { x: 520, py: groundY - 120 },
+          { x: 870, py: groundY - 190 },
+          { x: 1280, py: groundY - 130 },
+          { x: 1670, py: groundY - 183 },
+          { x: 2080, py: groundY - 140 },
+          { x: 2480, py: groundY - 190 }
+        ];
+
+        sagePositions.forEach((pos, idx) => {
+          platforms.push({ x: pos.x - 90, y: pos.py, w: 180, h: 18, type: 'bamboo' });
+          if (idx % 2 === 1) {
+            platforms.push({ x: pos.x - 260, y: groundY - 95, w: 120, h: 16, type: 'bamboo' });
+          }
+          scrolls.push({
+            x: pos.x, y: pos.py - 45,
+            sageIdx: idx,
+            broken: false,
+            bobOffset: idx * 1.2
+          });
+          // 每個卷軸附近配置巡邏心魔
+          enemies.push(createEnemy(pos.x + 160, groundY - 64, 'shadow', 65 + idx * 7));
+
+        });
+
+        portal = { x: 2775, y: groundY - 120, active: false, nextAct: 2, label: '通往第二幕：四重煉獄崖' };
+        updateHudText('第一幕：竹林六賢道', '跳躍斬魔並觸碰 6 座賢臣卷軸（0 / 6）');
+
+      } else if (actNum === 2) {
+        // 第二幕：四重煉獄崖（苦心志迷霧、勞筋骨落石、餓體膚不回血、行拂亂逆風 + 覺醒祭壇）
+        levelWidth = 3800;
+        state.sealsBroken = 0;
+        platforms.push({ x: -100, y: groundY, w: levelWidth + 300, h: 140, type: 'crimson' });
+
+        // 煉獄高台與落石陷阱
+        const cliffPlats = [
+          { x: 420, y: groundY - 110, w: 160 },
+          { x: 760, y: groundY - 180, w: 170 },
+          { x: 1180, y: groundY - 120, w: 180 },
+          { x: 1620, y: groundY - 190, w: 180 },
+          { x: 2080, y: groundY - 130, w: 180 },
+          { x: 2550, y: groundY - 185, w: 190 },
+          { x: 3020, y: groundY - 120, w: 220 }
+        ];
+        cliffPlats.forEach((p, idx) => {
+          platforms.push({ x: p.x, y: p.y, w: p.w, h: 20, type: 'crimson' });
+          enemies.push(createEnemy(p.x + p.w / 2, p.y - 64, 'demon', 110));
+          enemies.push(createEnemy(p.x + 120, groundY - 64, 'demon', 115));
+        });
+
+        // 終點「天命覺醒祭壇」
+        scrolls.push({
+          x: 3480, y: groundY - 55,
+          isAwakening: true,
+          broken: false,
+          bobOffset: 0
+        });
+
+        portal = { x: 3680, y: groundY - 120, active: false, nextAct: 3, label: '通往第三幕：安樂幻境殿' };
+        updateHudText('第二幕：四重煉獄崖', '頂住逆風與落石！衝向終點「天命覺醒祭壇」');
+
+      } else if (actNum === 3) {
+        // 第三幕：安樂幻境殿（躲避浮空誘惑金元寶/錦囊，觸碰 3 座素養幻鏡）
+        levelWidth = 3400;
+        state.sealsBroken = 0;
+        platforms.push({ x: -100, y: groundY, w: levelWidth + 300, h: 140, type: 'palace' });
+
+        const palacePlats = [
+          { x: 480, y: groundY - 125, w: 190 },
+          { x: 1020, y: groundY - 175, w: 190 },
+          { x: 1580, y: groundY - 125, w: 190 },
+          { x: 2140, y: groundY - 180, w: 190 },
+          { x: 2700, y: groundY - 130, w: 210 }
+        ];
+        palacePlats.forEach(p => platforms.push({ x: p.x, y: p.y, w: p.w, h: 18, type: 'palace' }));
+
+        // 3 座素養幻鏡卷軸
+        [950, 1950, 2900].forEach((sx, idx) => {
+          scrolls.push({
+            x: sx, y: groundY - 52,
+            illusionIdx: idx,
+            broken: false,
+            bobOffset: idx
+          });
+          enemies.push(createEnemy(sx + 180, groundY - 64, 'siren', 135));
+        });
+
+        // 誘人的「安樂幻象球」（觸碰會補血但安逸腐蝕 +30%！）
+        const baitPositions = [
+          { x: 560, y: groundY - 165, label: '極樂瓊漿' },
+          { x: 1110, y: groundY - 215, label: '萬兩黃金' },
+          { x: 1420, y: groundY - 55, label: '溫柔錦榻' },
+          { x: 2230, y: groundY - 220, label: '免戰金牌' },
+          { x: 2560, y: groundY - 55, label: '奢華盛宴' }
+        ];
+        baitPositions.forEach((b, i) => {
+          temptations.push({ x: b.x, y: b.y, label: b.label, taken: false, phase: i });
+        });
+
+        portal = { x: 3220, y: groundY - 120, active: false, nextAct: 4, label: '通往第四幕：皇城終極決戰' };
+        updateHudText('第三幕：安樂幻境殿', '安樂補給可用 E 取用 · 斬破 3 座素養幻鏡（0 / 3）');
+
+      } else if (actNum === 4) {
+        // 第四幕：皇城終極決戰・昏君之影（大型競技場 BOSS 戰）
+        levelWidth = 1500;
+        state.bossPhase = 0;
+        platforms.push({ x: -100, y: groundY, w: levelWidth + 300, h: 140, type: 'palace' });
+        platforms.push({ x: 220, y: groundY - 135, w: 180, h: 16, type: 'palace' });
+        platforms.push({ x: 1080, y: groundY - 135, w: 180, h: 16, type: 'palace' });
+        platforms.push({ x: 640, y: groundY - 210, w: 220, h: 16, type: 'palace' });
+
+        boss = {
+          x: 1120, y: groundY - 150,
+          w: 96, h: 150,
+          hp: 900, maxHp: 900,
+          facing: -1,
+          attackTimer: 105, attackKind: 0, strikeX: 0,
+          staggered: false,
+          flashTimer: 0
+        };
+
+        updateHudText('第四幕：皇城終極決戰・昏君之影', '躲開地面紅光與劍波，趁昏君收招時反擊');
+      }
+      if (actNum <= 2) {
+        const locations = actNum === 1 ? [1090, 1920] : [1000, 1900, 2830];
+        temptations.push(...locations.map((x, index) => ({
+          x, y: groundY - 42, label: '安樂酒', taken: false, phase: index
+        })));
+      }
+
+    }
+
+    function createEnemy(x, y, type, maxHp) {
+      return {
+        x, y, vx: 0, vy: 0,
+        w: 42, h: 64,
+        type,
+        hp: maxHp, maxHp,
+        facing: -1,
+        patrolOrigin: x,
+        aiTimer: Math.random() * 100,
+        flashTimer: 0, windup: 0, recover: 0, swing: 0
+      };
+    }
+
+    function updateHudText(actName, objText) {
+      document.getElementById('hudActName').textContent = actName;
+      document.getElementById('hudObjective').textContent = objText;
+    }
+
+    // =========================================================================
+    // 5. 遊戲流程控制與子彈時間問答系統
+    // =========================================================================
+    function selectHeroStyle(style) {
+      state.heroStyle = style;
+      document.getElementById('style-male').setAttribute('aria-pressed', style === 'male');
+      document.getElementById('style-female').setAttribute('aria-pressed', style === 'female');
+    }
+
+    function startNewGame() {
+      SFX.init();
+      if (SFX.ctx?.state === 'suspended') SFX.ctx.resume().catch(() => {});
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('endingModal').classList.add('hidden');
+      document.getElementById('topHud').classList.remove('hidden');
+      document.getElementById('controlsOverlay').classList.remove('hidden');
+
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.comboTimer = 0;
+      hitStopFrames = screenShake = 0;
+      state.ease = 0;
+      state.totalAnswered = 0;
+      state.correctCount = 0;
+      state.wrongRecords = [];
+      state.awakened = false;
+      state.buffs = { swordWave: false, dmgMult: 1, speedMult: 1, waveScale: 1 };
+
+      player.hp = 100;
+      player.maxHp = 100;
+      gameRunning = true;
+      gamePaused = false;
+
+      buildAct(1);
+    }
+
+    function jumpToAct(actNum) {
+      if (actNum >= 3 && !state.awakened) {
+        state.awakened = true;
+        state.buffs.swordWave = true;
+        state.buffs.dmgMult = 1.4;
+      }
+      buildAct(actNum);
+    }
+
+    function restartFromModal() {
+      document.getElementById('endingModal').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+      document.getElementById('topHud').classList.add('hidden');
+      document.getElementById('controlsOverlay').classList.add('hidden');
+      gameRunning = false;
+      buildAct(1);
+    }
+
+    function toggleCodex(show) {
+      const modal = document.getElementById('codexModal');
+      if (show) {
+        gamePaused = true;
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+        if (document.getElementById('sealModal').classList.contains('hidden')) {
+          gamePaused = false;
+        }
+      }
+    }
+
+    // 觸發「子彈時間・破陣斬」問答
+    function openBulletTimeSeal(sealData, tagText, onSuccess) {
+      gamePaused = true;
+      keys.left = false;
+      keys.right = false;
+      keys.up = false;
+
+      document.getElementById('sealTag').textContent = tagText;
+      document.getElementById('sealTitle').textContent = sealData.name;
+      document.getElementById('sealContext').innerHTML = `<span class="text-amber-300 font-bold">${sealData.quote}</span><br>${sealData.context}`;
+      document.getElementById('sealQuestion').textContent = sealData.q;
+
+      document.getElementById('sealFeedback').classList.add('hidden');
+      document.getElementById('interact').classList.add('hidden');
+      const optBox = document.getElementById('sealOptions');
+      optBox.innerHTML = sealData.options.map((opt, idx) => `
+        <button onclick="answerSeal(${idx})" class="seal-btn p-3.5 rounded-xl text-left flex items-start gap-3 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">
+            ${['甲', '乙', '丙', '丁'][idx]}
+          </span>
+          <span class="text-xs md:text-sm text-gray-100 leading-relaxed">${opt}</span>
+        </button>
+      `).join('');
+
+      activeSealCallback = { sealData, onSuccess };
+      document.getElementById('sealModal').classList.remove('hidden');
+    }
+
+    function answerSeal(chosenIdx) {
+      const button = document.getElementById('sealOptions').children[chosenIdx];
+      if (!activeSealCallback || !button || button.disabled) return;
+      const { sealData, onSuccess } = activeSealCallback;
+      state.totalAnswered++;
+
+      if (chosenIdx === sealData.ans) {
+        state.correctCount++;
+        state.score += 300;
+        addCombo(3);
+        SFX.sealBreak();
+        screenShake = 16;
+        hitStopFrames = 8;
+        spawnBurstParticles(player.x + player.w / 2, player.y + player.h / 2, '#fde047', 42);
+        addFloatingText(player.x, player.y - 40, '破陣斬！', '#fde047', 26);
+
+        document.getElementById('sealModal').classList.add('hidden');
+        activeSealCallback = null;
+        gamePaused = false;
+        onSuccess();
+      } else {
+        SFX.hurt();
+        button.disabled = true;
+        const feedback = document.getElementById('sealFeedback');
+        feedback.textContent = '劍印反噬 · 心志扣 12、腐蝕增加 8%。再讀一次引文，選一個答案。';
+        feedback.classList.remove('hidden');
+        player.hp = Math.max(1, player.hp - 12);
+        state.ease = Math.min(100, state.ease + 8);
+        state.wrongRecords.push({
+          stage: sealData.name,
+          question: sealData.q,
+          yourAns: sealData.options[chosenIdx],
+          correctAns: sealData.options[sealData.ans],
+          explain: sealData.explain
+        });
+        addFloatingText(player.x, player.y - 30, '劍印反噬！心志 -12', '#ef4444', 18);
+        if (state.ease >= 100) {
+          document.getElementById('sealModal').classList.add('hidden');
+          triggerEnding('ease_death');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. 輸入控制（鍵盤 + 觸控虛擬按鍵）
+    // =========================================================================
+    window.addEventListener('keydown', e => {
+      if (!gameRunning || e.target.matches('select')) return;
+      const k = e.key.toLowerCase();
+      if (gamePaused) {
+        if (activeSealCallback && /^[1-4]$/.test(k) &&
+            document.getElementById('codexModal').classList.contains('hidden')) answerSeal(Number(k)-1);
+        return;
+      }
+      if (['a','d','w','j','z','k','x','e',' ','arrowleft','arrowright','arrowup'].includes(k)) e.preventDefault();
+      if (k === 'e' && !e.repeat) acceptTemptation();
+      if (k === 'a' || e.key === 'ArrowLeft') keys.left = true;
+      if (k === 'd' || e.key === 'ArrowRight') keys.right = true;
+      if (k === 'w' || e.key === 'ArrowUp' || e.code === 'Space') {
+        if (!keys.up) performJump();
+        keys.up = true;
+      }
+      if (k === 'j' || k === 'z') performAttack();
+      if (k === 'k' || k === 'x') performDash();
+    });
+
+    window.addEventListener('keyup', e => {
+      const k = e.key.toLowerCase();
+      if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+      if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
+      if (k === 'w' || e.key === 'ArrowUp' || e.code === 'Space') keys.up = false;
+    });
+
+    window.addEventListener('blur', () => Object.assign(keys, {left:false, right:false, up:false}));
+
+    // 綁定觸控虛擬按鈕
+    function bindTouchBtn(id, onDown, onUp) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (!gameRunning || gamePaused) return;
+        el.setPointerCapture(e.pointerId);
+        onDown();
+      });
+      if (onUp) {
+        el.addEventListener('pointerup', e => { e.preventDefault(); onUp(); });
+        el.addEventListener('lostpointercapture', onUp);
+      }
+    }
+    bindTouchBtn('btnLeft', () => keys.left = true, () => keys.left = false);
+    bindTouchBtn('btnRight', () => keys.right = true, () => keys.right = false);
+    bindTouchBtn('btnJump', () => performJump());
+    bindTouchBtn('btnAttack', () => performAttack());
+    bindTouchBtn('btnDash', () => performDash());
+
+    // =========================================================================
+    // 7. 主角戰鬥動作（二段跳、影步殘影衝刺、三連斬與劍氣波）
+    // =========================================================================
+    function performJump() {
+      if (player.jumpsLeft > 0) {
+        player.vy = -14.2;
+        player.grounded = false;
+        player.jumpsLeft--;
+        SFX.jump();
+        spawnBurstParticles(player.x + player.w / 2, player.y + player.h, '#94a3b8', 10);
+      }
+    }
+
+    function performDash() {
+      if (player.dashCooldown > 0 || player.dashTimer > 0) return;
+      if (keys.left !== keys.right) player.facing = keys.right ? 1 : -1;
+      player.dashTimer = 12;
+      player.dodgeRewarded = false;
+      player.dashCooldown = 36;
+      player.invulnTimer = 16;
+      player.vy = 0;
+      SFX.dash();
+      spawnBurstParticles(player.x + player.w / 2, player.y + player.h / 2, '#38bdf8', 14);
+    }
+
+    function performAttack() {
+      if (player.attackTimer > 6) return;
+      player.attackCombo = (player.attackCombo % 3) + 1;
+      player.attackTimer = 16;
+      player.empowered = state.riposte > 0;
+      if (player.empowered) state.riposte = 0;
+      player.attackHitSet.clear();
+      player.vx = player.facing * 5.5;
+      SFX.slash(player.attackCombo);
+
+      // 若已解鎖劍氣波（舜之印或覺醒狀態），發射金色月牙劍氣！
+      if (state.buffs.swordWave || state.awakened || player.empowered) {
+        SFX.swordWave();
+        projectiles.push({
+          x: player.x + (player.facing === 1 ? player.w + 10 : -20),
+          y: player.y + 12,
+          vx: player.facing * 15,
+          life: 45,
+          scale: state.awakened ? 1.4 : state.buffs.waveScale,
+          dmg: Math.round((player.empowered ? 67 : state.awakened ? 48 : 30) * state.buffs.dmgMult),
+          fromPlayer: true
+        });
+      }
+    }
+
+    function addCombo(amount = 1) {
+      state.combo += amount;
+      state.maxCombo = Math.max(state.maxCombo, state.combo);
+      state.comboTimer = 180;
+    }
+
+    function spawnBurstParticles(x, y, color, count = 15) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 6 + 1.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.5,
+          size: Math.random() * 4 + 2,
+          color,
+          life: Math.random() * 24 + 14,
+          maxLife: 38
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color = '#fde047', size = 16) {
+      floatingTexts.push({ x, y, text, color, size, life: 48 });
+    }
+
+    function rewardDodge() {
+      if (player.dodgeRewarded) return;
+      player.dodgeRewarded = true;
+      state.riposte = 120;
+      state.ease = Math.max(0, state.ease - 6);
+      addFloatingText(player.x, player.y - 55, '影步破招 · 下一劍強化', '#8df0d4', 18);
+      spawnBurstParticles(player.x + 19, player.y + 26, '#8df0d4', 20);
+    }
+
+    function nearbyTemptation() {
+      return temptations.find(t => !t.taken && Math.abs(t.x - player.x - player.w / 2) < 89 &&
+        Math.abs(t.y - player.y - player.h / 2) < 76);
+    }
+
+    function acceptTemptation() {
+      if (!gameRunning || gamePaused) return;
+      const t = nearbyTemptation();
+      if (!t) return;
+      t.taken = true;
+      player.hp = Math.min(player.maxHp, player.hp + 40);
+      state.ease = Math.min(100, state.ease + 30);
+      spawnBurstParticles(t.x, t.y, '#dc9cc8', 24);
+      addFloatingText(player.x, player.y-46, '心志回復 · 腐蝕 +30%', '#f0aedb', 18);
+      if (state.ease >= 100) triggerEnding('ease_death');
+      syncTopHud();
+    }
+
+    function damagePlayer(amount, label = '') {
+      if (player.dashTimer >= 3) {
+        rewardDodge();
+        return;
+      }
+      if (player.invulnTimer > 0) return;
+      player.hp = Math.max(0, player.hp - amount);
+      player.invulnTimer = 42;
+      state.combo = 0;
+      screenShake = 12;
+      SFX.hurt();
+      spawnBurstParticles(player.x + player.w / 2, player.y + player.h / 2, '#ef4444', 18);
+      addFloatingText(player.x, player.y - 20, label || `-${amount}`, '#ef4444', 18);
+      if (player.hp <= 0) {
+        triggerEnding('hp_death');
+      }
+    }
+
+    // =========================================================================
+    // 8. 每幀物理與戰鬥更新 (60 FPS Update Loop)
+    // =========================================================================
+    let frameCount = 0;
+
+    function updateGame() {
+      if (!gameRunning || gamePaused) return;
+      if (hitStopFrames > 0) {
+        hitStopFrames--;
+        return;
+      }
+      frameCount++;
+      if (state.riposte > 0) state.riposte--;
+
+      if (screenShake > 0) screenShake *= 0.85;
+      if (state.comboTimer > 0) {
+        state.comboTimer--;
+        if (state.comboTimer === 0) state.combo = 0;
+      }
+
+      // 第二幕環境機制：落石 & 逆風
+      if (state.act === 2) {
+        if (frameCount % 65 === 0 && player.x > 350 && player.x < 3300) {
+          hazards.push({
+            x: player.x + (Math.random() * 420 - 120),
+            y: 0, warning: 32,
+            vy: 6.5,
+            r: 22
+          });
+        }
+        // 後半段「行拂亂其所為」強勁逆風推力
+        if (player.x > 2100 && player.x < 3350 && player.dashTimer <= 0) {
+          player.x -= 1.65;
+          if (frameCount % 6 === 0) {
+            particles.push({
+              x: cameraX + canvas.width + 20,
+              y: Math.random() * (canvas.height - 120),
+              vx: -14, vy: 0.5, size: 2.5, color: '#fca5a5', life: 55, maxLife: 55
+            });
+          }
+        }
+      }
+
+      // 移動與衝刺物理
+      const moveSpeed = 6.2 * state.buffs.speedMult;
+      if (player.dashTimer > 0) {
+        player.dashTimer--;
+        player.vx = player.facing * 17.5;
+        if (player.dashTimer % 2 === 0) {
+          player.afterimages.push({ x: player.x, y: player.y, facing: player.facing, alpha: 0.65 });
+        }
+      } else {
+        if (keys.left) {
+          player.vx = -moveSpeed;
+          player.facing = -1;
+        } else if (keys.right) {
+          player.vx = moveSpeed;
+          player.facing = 1;
+        } else {
+          player.vx *= 0.72;
+        }
+        player.vy += 0.68; // 重力
+      }
+
+      if (player.dashCooldown > 0) player.dashCooldown--;
+      if (player.invulnTimer > 0) player.invulnTimer--;
+      if (player.attackTimer > 0) player.attackTimer--;
+      player.animTime += Math.abs(player.vx) * 0.08 + 0.08;
+
+      player.x += player.vx;
+      player.y += player.vy;
+      player.x = Math.max(20, Math.min(levelWidth - player.w, player.x));
+
+      // 平台碰撞檢測
+      player.grounded = false;
+      for (const p of platforms) {
+        if (
+          player.vy >= 0 &&
+          player.x + player.w - 6 > p.x &&
+          player.x + 6 < p.x + p.w &&
+          player.y + player.h >= p.y &&
+          player.y + player.h - player.vy <= p.y + 18
+        ) {
+          player.y = p.y - player.h;
+          player.vy = 0;
+          player.grounded = true;
+          player.jumpsLeft = 2;
+        }
+      }
+
+      // 相機平滑跟隨
+      const targetCam = Math.max(0, Math.min(levelWidth - canvas.width, player.x - canvas.width * 0.34));
+      cameraX += (targetCam - cameraX) * 0.12;
+
+      // 近戰揮劍判定箱
+      const slashBox = player.attackTimer > 4 ? {
+        x: player.facing === 1 ? player.x + 20 : player.x - 88,
+        y: player.y - 16,
+        w: 105,
+        h: 92
+      } : null;
+
+      // 更新小怪 AI 與受擊
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        e.aiTimer += 0.04;
+        if (e.flashTimer > 0) e.flashTimer--;
+
+        const dist = player.x - e.x;
+        const near = Math.abs(dist) < (e.type === 'siren' ? 230 : 85) && Math.abs(player.y - e.y) < 56;
+        if (e.recover > 0) e.recover--;
+        if (e.windup > 0) {
+          e.windup--;
+          if (e.windup === 0) {
+            e.recover = 44;
+            if (e.type === 'siren') {
+              projectiles.push({x:e.x+20, y:e.y+29, vx:e.facing*8, life:90, scale:1, fromPlayer:false});
+            } else {
+              const reach = e.type === 'demon' ? 146 : 116;
+              const strike = {x:e.facing===1?e.x:e.x+e.w-reach,y:e.y+10,w:reach,h:54};
+              if (rectOverlap(strike,player)) damagePlayer(e.type==='demon'?16:11,'心魔斬擊');
+              e.swing = 8;
+            }
+          }
+        } else if (!e.recover && near) {
+          e.facing = dist >= 0 ? 1 : -1;
+          e.windup = e.type === 'demon' ? 36 : 24;
+        }
+        if (!gameRunning) return;
+        if (e.swing > 0) e.swing--;
+        if (e.windup || e.recover) {
+          if (player.dashTimer >= 3 && e.windup <= 9 && e.windup > 0 && rectOverlap(player, e)) rewardDodge();
+        } else if (Math.abs(dist) < 420) {
+          e.facing = dist >= 0 ? 1 : -1;
+          e.x += e.facing * 2.1;
+        } else {
+          const patrolX = e.patrolOrigin + Math.sin(e.aiTimer) * 70;
+          e.x += Math.max(-2, Math.min(2,patrolX-e.x));
+          e.facing = Math.cos(e.aiTimer) >= 0 ? 1 : -1;
+        }
+
+        e.vy += .65;
+        e.y += e.vy;
+        for (const p of platforms) {
+          if (e.x + e.w > p.x && e.x < p.x+p.w &&
+              e.y+e.h >= p.y && e.y+e.h-e.vy <= p.y) {
+            e.y=p.y-e.h;
+            e.vy=0;
+          }
+        }
+
+        // 玩家近戰斬擊命中
+        if (slashBox && !player.attackHitSet.has(e) && rectOverlap(slashBox, e)) {
+          player.attackHitSet.add(e);
+          const dmg = Math.round((player.empowered ? 86 : state.awakened ? 55 : 36) * state.buffs.dmgMult);
+          e.hp -= dmg;
+          e.flashTimer = 8;
+          if (player.empowered || player.attackCombo === 3) {
+            e.windup = 0;
+            e.recover = 25;
+          }
+          e.x += player.facing * 22;
+          hitStopFrames = 3;
+          screenShake = 6;
+          addCombo(1);
+          SFX.hitEnemy();
+          spawnBurstParticles(e.x + e.w / 2, e.y + e.h / 2, '#fbbf24', 14);
+          addFloatingText(e.x, e.y - 15, `-${dmg}`, '#fde047', 18);
+        }
+
+        // 小怪死亡
+        if (e.hp <= 0) {
+          state.score += 60 + state.combo * 5;
+          // 第二幕「餓其體膚」：斬殺敵人掉落氣血光球回血！
+          if (state.act === 2) {
+            player.hp = Math.min(player.maxHp, player.hp + 10);
+            addFloatingText(player.x, player.y - 35, '汲取氣血 +10', '#34d399', 15);
+          }
+          spawnBurstParticles(e.x + e.w / 2, e.y + e.h / 2, '#f59e0b', 24);
+          enemies.splice(i, 1);
+          continue;
+        }
+
+        if (player.dashTimer >= 3 && e.swing && rectOverlap(player,e)) rewardDodge();
+      }
+
+      // 更新劍氣波 / 投射物
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const proj = projectiles[i];
+        proj.x += proj.vx;
+        if (proj.vy) proj.y += proj.vy;
+        proj.life--;
+
+        if (proj.fromPlayer) {
+          const pRect = { x: proj.x - 15, y: proj.y - 10, w: 34 * proj.scale, h: 52 * proj.scale };
+          // 命中一般小怪
+          for (const e of enemies) {
+            if (rectOverlap(pRect, e)) {
+              e.hp -= proj.dmg;
+              e.flashTimer = 6;
+              proj.life = 0;
+              addCombo(1);
+              SFX.hitEnemy();
+              spawnBurstParticles(proj.x, proj.y + 20, '#fde047', 12);
+              addFloatingText(e.x, e.y - 15, `-${proj.dmg}`, '#fde047', 16);
+              break;
+            }
+          }
+          // 命中第四幕 BOSS
+          if (proj.life > 0 && boss && !boss.staggered && rectOverlap(pRect, boss)) {
+            hitBoss(proj.dmg);
+            proj.life = 0;
+          }
+        } else {
+          // 敵方暗黑波動命中玩家
+          const pRect = { x: proj.x - 14, y: proj.y - 14, w: 28, h: 28 };
+          if (rectOverlap(pRect, player)) {
+            damagePlayer(14, '暗黑龍氣 -14');
+            proj.life = 0;
+          }
+        }
+
+        if (proj.life <= 0) projectiles.splice(i, 1);
+        if (!gameRunning || gamePaused) return;
+      }
+
+      // 第二幕落石碰撞
+      for (let i = hazards.length - 1; i >= 0; i--) {
+        const h = hazards[i];
+        if (h.warning > 0) { h.warning--; continue; }
+        h.y += h.vy;
+        const hRect = { x: h.x - h.r, y: h.y - h.r, w: h.r * 2, h: h.r * 2 };
+        if (rectOverlap(hRect, player)) {
+          damagePlayer(12, '勞其筋骨・落石 -12');
+          spawnBurstParticles(h.x, h.y, '#ef4444', 18);
+          hazards.splice(i, 1);
+          continue;
+        }
+        if (h.y > canvas.height) hazards.splice(i, 1);
+      }
+
+      if (!gameRunning || gamePaused) return;
+      const supply = document.getElementById('interact');
+      const t = nearbyTemptation();
+      supply.classList.toggle('hidden', !t);
+      if (t) {
+        const healing = Math.min(40,player.maxHp-player.hp);
+        const risk = state.ease >= 70 ? ' ／ 腐蝕將滿' : ' ／ 腐蝕 +30%';
+        supply.textContent = 'E · 取用補給　心志 +' + healing + risk;
+      }
+
+      // 賢臣卷軸 / 覺醒祭壇 / 幻鏡觸碰檢測
+      for (const s of scrolls) {
+        if (s.broken) continue;
+        const sRect = { x: s.x - 28, y: s.y - 35, w: 56, h: 70 };
+        if (rectOverlap(sRect, player)) {
+          if (state.act === 1) {
+            const sage = SAGE_SEALS[s.sageIdx];
+            openBulletTimeSeal(sage, `第一幕・賢臣劍印 (${state.sealsBroken + 1}/6)`, () => {
+              s.broken = true;
+              state.sealsBroken++;
+              applySageBuff(s.sageIdx);
+              updateHudText('第一幕：竹林六賢道', `破除 6 座賢臣劍印（${state.sealsBroken} / 6）`);
+              if (state.sealsBroken >= 6 && portal) {
+                portal.active = true;
+                addFloatingText(player.x, player.y - 60, '六賢齊聚！向右前往傳送門！', '#34d399', 20);
+              }
+            });
+          } else if (state.act === 2 && s.isAwakening) {
+            openBulletTimeSeal(AWAKENING_SEAL, '第二幕終點・神兵覺醒試煉', () => {
+              s.broken = true;
+              state.awakened = true;
+              state.buffs.swordWave = true;
+              player.hp = player.maxHp;
+              if (portal) portal.active = true;
+              addFloatingText(player.x, player.y - 65, '神兵【天將大任劍】覺醒！', '#fde047', 24);
+            });
+          } else if (state.act === 3) {
+            const ill = ILLUSION_SEALS[s.illusionIdx];
+            openBulletTimeSeal(ill, `第三幕・素養幻鏡 (${state.sealsBroken + 1}/3)`, () => {
+              s.broken = true;
+              state.sealsBroken++;
+              state.ease = Math.max(0, state.ease - 12);
+              updateHudText('第三幕：安樂幻境殿', `斬破 3 座素養幻鏡（${state.sealsBroken} / 3）`);
+              if (state.sealsBroken >= 3 && portal) {
+                portal.active = true;
+                addFloatingText(player.x, player.y - 60, '幻境已破！向右決戰昏君！', '#34d399', 20);
+              }
+            });
+          }
+          break;
+        }
+      }
+
+      // 傳送門進入下一幕
+      if (portal && portal.active) {
+        const pRect = { x: portal.x - 35, y: portal.y, w: 70, h: 120 };
+        if (rectOverlap(pRect, player)) {
+          SFX.sealBreak();
+          buildAct(portal.nextAct);
+          return;
+        }
+      }
+
+      // 第四幕 BOSS 昏君之影戰鬥邏輯
+      if (state.act === 4 && boss) {
+        if (boss.flashTimer > 0) boss.flashTimer--;
+        if (boss.attackTimer > 46) boss.facing = player.x < boss.x ? -1 : 1;
+
+        // 玩家近戰斬擊命中 BOSS
+        if (slashBox && !player.attackHitSet.has(boss) && !boss.staggered && rectOverlap(slashBox, boss)) {
+          player.attackHitSet.add(boss);
+          const dmg = Math.round((player.empowered ? 115 : 62) * state.buffs.dmgMult);
+          hitBoss(dmg);
+        }
+
+        if (!boss.staggered) {
+          if (boss.attackTimer > 46 && Math.abs(player.x - boss.x - 48) > 148) {
+            boss.x = Math.max(48, Math.min(levelWidth - boss.w - 48, boss.x + boss.facing * (2.1 + state.bossPhase * .55)));
+          }
+          boss.attackTimer--;
+          if (boss.attackTimer === 46) boss.strikeX = player.x + player.w / 2;
+          if (boss.attackTimer <= 0) {
+            SFX.dash();
+            if (boss.attackKind === 0) {
+              projectiles.push({ x:boss.x + 48, y:boss.y + 127, vx:boss.facing * 10.5,
+                life:140, scale:1, fromPlayer:false });
+            } else {
+              const strike = { x:boss.strikeX-96, y:boss.y, w:192, h:155 };
+              spawnBurstParticles(boss.strikeX,boss.y+130,'#f5a087',35);
+              screenShake = 13;
+              if (rectOverlap(strike,player)) damagePlayer(22,'崩地斬 -22');
+            }
+            boss.attackKind = 1 - boss.attackKind;
+            boss.attackTimer = state.bossPhase ? 92 : 123;
+          }
+        }
+      }
+
+      // 更新粒子與浮動文字
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life--;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 1.1;
+        ft.life--;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+      for (let i = player.afterimages.length - 1; i >= 0; i--) {
+        player.afterimages[i].alpha -= 0.08;
+        if (player.afterimages[i].alpha <= 0) player.afterimages.splice(i, 1);
+      }
+
+      syncTopHud();
+    }
+
+    function applySageBuff(idx) {
+      if (idx === 0) state.buffs.swordWave = true;
+      if (idx === 1) state.buffs.dmgMult = 1.35;
+      if (idx === 2) { player.maxHp += 25; player.hp = Math.min(player.maxHp, player.hp + 35); }
+      if (idx === 3) state.buffs.speedMult = 1.22;
+      if (idx === 4) state.buffs.waveScale = 1.5;
+      if (idx === 5) player.hp = player.maxHp;
+      addFloatingText(player.x, player.y - 62, SAGE_SEALS[idx].buffName, '#34d399', 16);
+    }
+
+    function hitBoss(dmg) {
+      boss.hp = Math.max(0, boss.hp - dmg);
+      boss.flashTimer = 8;
+      hitStopFrames = 3;
+      screenShake = 8;
+      addCombo(1);
+      SFX.hitEnemy();
+      spawnBurstParticles(boss.x + boss.w / 2, boss.y + boss.h / 2, '#f59e0b', 16);
+      addFloatingText(boss.x + 20, boss.y - 10, `-${dmg}`, '#fde047', 20);
+
+      // 每打掉 1/3 血量，觸發一道「天命破陣斬」終結辯論！
+      const thresholds = [600, 300, 0];
+      if (state.bossPhase < 3 && boss.hp <= thresholds[state.bossPhase]) {
+        boss.staggered = true;
+        const sealObj = BOSS_SEALS[state.bossPhase];
+        openBulletTimeSeal(sealObj, `最終決戰・破陣斬 (${state.bossPhase + 1}/3)`, () => {
+          boss.staggered = false;
+          state.bossPhase++;
+          if (state.bossPhase >= 3) {
+            // 徹底斬殺昏君之影！
+            spawnBurstParticles(boss.x + 45, boss.y + 75, '#fde047', 90);
+            boss = null;
+            triggerEnding(state.ease <= 35 ? 'true_end' : 'normal_end');
+          }
+        });
+      }
+    }
+
+    function rectOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function syncTopHud() {
+      document.getElementById('hudHpText').textContent = `${player.hp}/${player.maxHp}`;
+      document.getElementById('hudHpBar').style.width = `${(player.hp / player.maxHp) * 100}%`;
+      document.getElementById('hudEaseText').textContent = `${state.ease}%`;
+      document.getElementById('hudEaseBar').style.width = `${state.ease}%`;
+      document.getElementById('hudCombo').textContent = state.riposte > 0
+        ? '下一劍強化' : state.combo ? `${state.combo} 連擊` : '';
+      document.getElementById('hudHeroTitle').textContent = state.awakened
+        ? (state.heroStyle === 'male' ? '金龍少俠・覺醒神兵' : '金凰女俠・覺醒神兵')
+        : (state.heroStyle === 'male' ? '墨衣少俠・初境' : '青鋒女俠・初境');
+    }
+
+    // =========================================================================
+    // 9. 帥氣水墨動漫角色與場景渲染引擎 (Canvas 2D Procedural Art)
+    // =========================================================================
+    function renderGame() {
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.save();
+
+      if (screenShake > 0.5) {
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+      }
+
+      // 1. 依關卡繪製多層次水墨遠景背景
+      drawParallaxBackground(W, H);
+
+      ctx.save();
+      ctx.translate(-cameraX, 0);
+
+      if (!gameRunning && !document.getElementById('startScreen').classList.contains('hidden')) {
+        const x = W * .77, y = H * .63;
+        roof(x,y+4,105,'#182b27');
+        ctx.fillStyle='#263c33';ctx.fillRect(x-5,y,10,H-y);
+        ctx.save();ctx.translate(x-42,y-91);ctx.scale(2.1,2.1);
+        drawAnimeSwordsman(0,0,-1,1,false);ctx.restore();
+        ctx.restore();ctx.restore();
+        return;
+      }
+
+      // 2. 繪製地面與懸空竹台/宮殿平台
+      for (const p of platforms) {
+        if (p.x + p.w < cameraX - 100 || p.x > cameraX + W + 100) continue;
+        drawPlatform(p);
+      }
+
+      // 3. 繪製傳送門
+      if (portal) {
+        drawPortal(portal);
+      }
+
+      // 4. 繪製六賢卷軸 / 覺醒祭壇
+      for (const s of scrolls) {
+        if (!s.broken) drawScrollShrine(s);
+      }
+
+      // 5. 繪製第三幕誘人安樂幻象球
+      for (const t of temptations) {
+        if (!t.taken) {
+          ctx.save();
+          ctx.shadowColor='#dc9cc8';ctx.shadowBlur=14;
+          drawTemptationOrb(t);
+          ctx.restore();
+        }
+      }
+
+      // 6. 繪製落石陷阱
+      for (const h of hazards) {
+        if (h.warning > 0) {
+          drawWarning(h.x-h.r,canvas.height-90,h.r*2,1-h.warning/32);
+          continue;
+        }
+        ctx.fillStyle = '#450a0a';
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 7. 繪製心魔小怪
+      for (const e of enemies) {
+        if (e.windup > 0) {
+          const reach = e.type === 'demon' ? 146 : 116;
+          if (e.type !== 'siren') drawWarning(e.facing===1 ? e.x : e.x+e.w-reach, e.y+e.h,reach,1-e.windup/36);
+          ctx.font = 'bold 18px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffc58e';
+          ctx.fillText('!',e.x+21,e.y-56);
+        }
+        drawEnemyDemon(e);
+      }
+
+      // 8. 繪製第四幕終極 BOSS「昏君之影」
+      if (boss) {
+        if (!boss.staggered && boss.attackTimer <= 46) {
+          if (boss.attackKind === 1) drawWarning(boss.strikeX-96,boss.y+boss.h,192,1-boss.attackTimer/46);
+          else drawWarning(boss.facing === 1 ? boss.x : cameraX,boss.y+boss.h,
+            boss.facing === 1 ? Math.max(0,cameraX+W-boss.x) : Math.max(0,boss.x-cameraX),1-boss.attackTimer/46);
+        }
+        drawTyrantBoss(boss);
+      }
+
+      // 9. 繪製主角影步殘影與本體（超高帥氣度動漫水墨劍客！）
+      for (const img of player.afterimages) {
+        drawAnimeSwordsman(img.x, img.y, img.facing, img.alpha, true);
+      }
+      if (player.invulnTimer % 4 < 2) {
+        drawAnimeSwordsman(player.x, player.y, player.facing, 1, false);
+      }
+
+      // 10. 繪製金色月牙劍氣波與 BOSS 暗黑波動
+      for (const proj of projectiles) {
+        drawProjectile(proj);
+      }
+
+      // 11. 繪製刀光火花粒子與傷害飄字
+      for (const pt of particles) {
+        ctx.globalAlpha = pt.life / pt.maxLife;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      for (const ft of floatingTexts) {
+        ctx.globalAlpha = Math.min(1, ft.life / 20);
+        ctx.font = `900 ${ft.size}px "Noto Serif TC", sans-serif`;
+        ctx.fillStyle = ft.color;
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x + 18, ft.y);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+
+      // 第二幕「苦其心志」週期性水墨迷霧視野干擾
+      if (state.act === 2 && player.x > 300 && player.x < 1450) {
+        const fogAlpha = (Math.sin(frameCount * 0.04) * 0.5 + 0.5) * 0.55;
+        const grad = ctx.createRadialGradient(W / 2, H / 2, 140, W / 2, H / 2, W * 0.65);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, `rgba(5, 6, 10, ${fogAlpha})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.restore();
+    }
+
+    function drawWarning(x,y,width,progress) {
+      ctx.fillStyle='#ff866248';ctx.fillRect(x,y-14,width,14);
+      ctx.fillStyle='#ffad83';ctx.fillRect(x,y-3,width * Math.max(0,progress),3);
+      ctx.strokeStyle='#ffb18c86';ctx.strokeRect(x,y-14,width,14);
+    }
+
+    const palettes = [
+      ['#152b2b','#759184','#e7d7a6','#58736b','#365852','#183734','#92b4a7'],
+      ['#331d25','#a3614a','#f8b37d','#875b54','#5e393b','#372627','#edab84'],
+      ['#241d31','#85647b','#f4c6ae','#715b76','#513b60','#2b273e','#d9a1c7'],
+      ['#311c23','#9d5b48','#ffc98b','#805252','#553334','#302322','#f0a477']
+    ];
+    const grain = document.createElement('canvas');
+    grain.width = grain.height = 96;
+    const grainCtx = grain.getContext('2d');
+    function noise(n) {
+      const wave = Math.sin(n * 127.1 + 78.233) * 43758.5453;
+      return wave - Math.floor(wave);
+    }
+    for (let i = 0; i < 2300; i++) {
+      grainCtx.fillStyle = i % 3 ? '#f5d6aa20' : '#090e0e50';
+      grainCtx.fillRect(noise(i * 2) * 96, noise(i * 2 + 1) * 96, 1, 1);
+    }
+    const grainPattern = ctx.createPattern(grain, 'repeat');
+
+    function ridge(W, H, layer, color) {
+      const step = 22;
+      const offset = cameraX * (.14 + layer * .11);
+      const elevation = x => H * (.55 + layer * .085)
+        - Math.abs(Math.sin(x * .0018 + layer * 1.4)) ** 5 * H * (.44 - layer * .07)
+        - Math.abs(Math.sin(x * .0041 - layer)) ** 4 * H * .13
+        + Math.sin(x * .037) * (2 + layer * 2) + Math.sin(x * .083) * 2;
+      ctx.beginPath();
+      ctx.moveTo(-step, H);
+      for (let x = -step; x <= W + step; x += step) ctx.lineTo(x, elevation(x + offset));
+      ctx.lineTo(W + step, H);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = '#ede4c31d';
+      for (let x = -step; x < W + 20; x += 15) {
+        const y = elevation(x + offset);
+        const size = noise(x + Math.floor(offset / 15) * 15 + layer);
+        ctx.beginPath();
+        ctx.moveTo(x, y + 4);
+        ctx.quadraticCurveTo(x - 12, y + 27, x - 18 - size * 24, y + 35 + size * 60);
+        ctx.stroke();
+      }
+    }
+
+    function roof(x, y, w, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x - w / 2, y);
+      ctx.quadraticCurveTo(x - w * .26, y + 5, x - w * .12, y - w * .17);
+      ctx.quadraticCurveTo(x, y - w * .12, x + w * .12, y - w * .17);
+      ctx.quadraticCurveTo(x + w * .26, y + 5, x + w / 2, y);
+      ctx.quadraticCurveTo(x, y + w * .19, x - w / 2, y);
+      ctx.fill();
+    }
+
+    function drawParallaxBackground(W, H) {
+      const [dark, sky, sun, far, middle, near, light] = palettes[state.act - 1];
+      const offset = gameRunning ? cameraX : 0;
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, dark); g.addColorStop(.62, sky); g.addColorStop(1, near);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const sx = W * .74, sy = H * .285, radius = Math.min(H * .15, W * .21);
+      const halo = ctx.createRadialGradient(sx, sy, radius * .55, sx, sy, radius * 2.25);
+      halo.addColorStop(0, sun + '80'); halo.addColorStop(1, sun + '00');
+      ctx.fillStyle = halo; ctx.fillRect(sx-radius*2.3, sy-radius*2.3, radius*4.6, radius*4.6);
+      ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(sx, sy, radius, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.clip();
+      for (let i = 0; i < 27; i++) {
+        ctx.fillStyle = dark + '13';
+        ctx.fillRect(sx - radius, sy - radius + noise(i) * radius * 2, radius * 2, 1 + noise(i + 41) * 3);
+      }
+      ctx.restore();
+      [far, middle, near].forEach((color, layer) => {
+        ridge(W, H, layer, color);
+        const y = H * (.52 + layer * .115);
+        const mist = ctx.createLinearGradient(0,y-25,0,y+44);
+        mist.addColorStop(0, light+'00'); mist.addColorStop(.45,light+'46'); mist.addColorStop(1,light+'00');
+        ctx.fillStyle = mist; ctx.fillRect(0,y-25,W,69);
+      });
+
+      const stride = state.act === 1 ? 70 : 175;
+      for(let i = Math.floor(offset * .52 / stride) - 2; i < (offset * .52 + W) / stride + 2; i++) {
+        const x = i * stride - offset * .52 + noise(i) * 35;
+        const y = H * (.63 + noise(i + 37) * .13);
+        if (state.act === 1) {
+          const top = H * (.05 + noise(i+9) * .47);
+          const bend = 17 - noise(i+7) * 40;
+          ctx.strokeStyle = dark + 'cc'; ctx.lineWidth = 3 + noise(i+12) * 8;
+          ctx.beginPath(); ctx.moveTo(x,H); ctx.quadraticCurveTo(x+7,y,x+bend,top); ctx.stroke();
+          for (let b=0;b<7;b++) {
+            const by=top + b*31, bx=x+bend*(1-(by-top)/(H-top));
+            const side=b%2 ? -1:1;
+            ctx.strokeStyle=dark+'cc'; ctx.lineWidth=1.2;
+            ctx.beginPath(); ctx.moveTo(bx,by); ctx.quadraticCurveTo(bx+side*30,by-16,bx+side*58,by-17); ctx.stroke();
+            for(let j=0;j<5;j++){
+              const lx=bx+side*(18+j*8), ly=by-8-j*2;
+              ctx.fillStyle=dark;
+              ctx.beginPath(); ctx.ellipse(lx,ly,13-noise(i+b+j)*4,2.1,side*(j%2?-0.65:0.52),0,Math.PI*2);ctx.fill();
+            }
+          }
+        } else if (state.act === 2) {
+          ctx.fillStyle=dark;
+          ctx.beginPath();ctx.moveTo(x-70,H);ctx.lineTo(x-28,y+45);ctx.lineTo(x+5,y-76);
+          ctx.lineTo(x+25,y-23);ctx.lineTo(x+52,y+105);ctx.lineTo(x+91,H);ctx.fill();
+        } else {
+          const width=105+noise(i)*85;
+          const stories=state.act===4?3:2;
+          for(let j=0;j<stories;j++){
+            const base=y-j*36, w=width-j*22;
+            ctx.fillStyle=dark;ctx.fillRect(x-w*.31,base,w*.62,j===0?H-base:40);
+            roof(x,base,w,dark);
+            for(let k=-2;k<=2;k++){
+              ctx.fillStyle=light+'70';ctx.fillRect(x+k*12-2,base+14,4,9);
+            }
+          }
+        }
+      }
+      for(let i=0;i<42;i++){
+        const x=((noise(i+400)*W+frameCount*(state.act===2?-1.5:.3))%W+W)%W;
+        const y=noise(i+140)*H+Math.sin(i+frameCount*.018)*15;
+        ctx.fillStyle=light+'83';
+        ctx.fillRect(x,y,1+noise(i)*3,1);
+      }
+      ctx.fillStyle=grainPattern; ctx.fillRect(0,0,W,H);
+    }
+
+    function drawPlatform(p) {
+      const [, , , , middle, near, light] = palettes[state.act-1];
+      const start = Math.max(p.x, Math.floor((cameraX-30)/28)*28);
+      const end = Math.min(p.x+p.w, cameraX+canvas.width+30);
+      const stone = ctx.createLinearGradient(0,p.y,0,p.y+p.h);
+      stone.addColorStop(0,middle);stone.addColorStop(.32,near);stone.addColorStop(1,'#101618');
+      ctx.fillStyle=stone;ctx.fillRect(start,p.y,end-start,p.h);
+      ctx.fillStyle=light;ctx.fillRect(start,p.y,end-start,2);
+      ctx.fillStyle='#e5cba435';ctx.fillRect(start,p.y+5,end-start,1);
+      for(let x=start;x<end;x+=28){
+        const l=Math.min(28,end-x);
+        ctx.fillStyle=noise(x)>.5?'#090e1747':'#efdac227';
+        ctx.beginPath();ctx.moveTo(x,p.y+9);ctx.lineTo(x+l,p.y+8);
+        ctx.lineTo(x+l*.63,p.y+Math.min(p.h,18+noise(x)*43));ctx.fill();
+      }
+    }
+
+    // 繪製超帥氣動漫水墨劍客（會隨奔跑、跳躍、揮劍、覺醒變身！）
+    function drawAnimeSwordsman(x, y, facing, alpha = 1, isGhost = false) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const cx = x + player.w / 2;
+      const cy = y + player.h / 2;
+      ctx.translate(cx, cy);
+      ctx.scale(facing, 1);
+
+      const isAwakened = state.awakened;
+      const isMale = state.heroStyle === 'male';
+      const runSwing = player.grounded ? Math.sin(player.animTime * 1.8) * 10 : 8;
+      const capeWave = Math.sin(frameCount * 0.22) * 7;
+
+      // 背後覺醒金龍光環
+      if (isAwakened && !isGhost) {
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -4, 44, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 飄逸大披風（墨黑金邊）
+      ctx.fillStyle = isGhost ? '#38bdf8' : (isAwakened ? '#291d0e' : '#111622');
+      ctx.strokeStyle = isAwakened ? '#fbbf24' : '#475569';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-6, -14);
+      ctx.quadraticCurveTo(-28, 6 + capeWave, -36, 28 + capeWave);
+      ctx.lineTo(-10, 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 雙腿奔跑動態
+      ctx.strokeStyle = isGhost ? '#38bdf8' : '#0f172a';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-3, 14);
+      ctx.lineTo(-6 - runSwing, 33);
+      ctx.moveTo(4, 14);
+      ctx.lineTo(6 + runSwing, 33);
+      ctx.stroke();
+
+      // 俠客勁裝軀幹
+      ctx.fillStyle = isGhost ? '#38bdf8' : '#161b28';
+      ctx.strokeStyle = isAwakened ? '#fbbf24' : '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-11, -15, 22, 31, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // 交領衣襟與金腰帶
+      ctx.strokeStyle = isAwakened ? '#fde047' : '#d4af37';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-6, -14);
+      ctx.lineTo(4, 2);
+      ctx.moveTo(-11, 8);
+      ctx.lineTo(11, 8);
+      ctx.stroke();
+
+      // 頭部與帥氣髮型
+      ctx.fillStyle = isGhost ? '#7dd3fc' : '#fde6d8';
+      ctx.beginPath();
+      ctx.arc(1, -24, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 烏黑長髮與高馬尾紅纓/金簪
+      ctx.fillStyle = isGhost ? '#38bdf8' : '#090d16';
+      ctx.beginPath();
+      ctx.arc(0, -26, 10.5, Math.PI * 0.9, Math.PI * 2.15);
+      ctx.fill();
+
+      // 飄揚馬尾與頭帶
+      ctx.strokeStyle = isAwakened ? '#fbbf24' : (isMale ? '#ef4444' : '#f43f5e');
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-8, -28);
+      ctx.quadraticCurveTo(-24, -34 + capeWave, -34, -22 + capeWave);
+      ctx.stroke();
+
+      // 發光銳利眼眸
+      ctx.fillStyle = isAwakened ? '#fde047' : '#38bdf8';
+      ctx.fillRect(4, -25, 4.5, 2.5);
+
+      // 手持神兵長劍與三連斬巨大水墨金光弧線！
+      ctx.save();
+      let swordAngle = -0.55;
+      if (player.attackTimer > 0) {
+        const progress = 1 - player.attackTimer / 16;
+        swordAngle = -1.6 + progress * 3.1;
+      }
+      ctx.translate(6, -2);
+      ctx.rotate(swordAngle);
+
+      // 劍身
+      ctx.fillStyle = isAwakened ? '#fde047' : '#e2e8f0';
+      ctx.shadowColor = isAwakened ? '#f59e0b' : '#38bdf8';
+      ctx.shadowBlur = isAwakened ? 14 : 6;
+      ctx.beginPath();
+      ctx.moveTo(0, -2.5);
+      ctx.lineTo(54, 0);
+      ctx.lineTo(0, 2.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // 護手
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(-2, -6, 4, 12);
+      ctx.restore();
+
+      // 揮劍刀光扇形特效
+      if (player.attackTimer > 4 && !isGhost) {
+        const slashGrad = ctx.createRadialGradient(10, 0, 15, 10, 0, 88);
+        slashGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        slashGrad.addColorStop(0.65, isAwakened ? 'rgba(250, 204, 21, 0.55)' : 'rgba(226, 232, 240, 0.45)');
+        slashGrad.addColorStop(1, isAwakened ? 'rgba(245, 158, 11, 0.9)' : 'rgba(56, 189, 248, 0.85)');
+        ctx.fillStyle = slashGrad;
+        ctx.beginPath();
+        ctx.arc(8, 0, 86, -1.25, 1.15);
+        ctx.lineTo(8, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawProjectile(proj) {
+      ctx.save();
+      ctx.translate(proj.x, proj.y);
+      if (proj.fromPlayer) {
+        const dir = proj.vx >= 0 ? 1 : -1;
+        ctx.scale(dir * proj.scale, proj.scale);
+        ctx.fillStyle = state.awakened ? '#fde047' : '#bae6fd';
+        ctx.shadowColor = state.awakened ? '#f59e0b' : '#38bdf8';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(0, 22, 26, -1.2, 1.2);
+        ctx.quadraticCurveTo(10, 22, 0, 22 - 24);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#dc2626';
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(0, 0, 13, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawEnemyDemon(e) {
+      ctx.save();
+      const cx = e.x + e.w / 2;
+      const cy = e.y + e.h / 2;
+      ctx.translate(cx, cy);
+      ctx.scale(e.facing, 1);
+
+      ctx.fillStyle = e.flashTimer > 0 ? '#ffffff' : '#181024';
+      ctx.strokeStyle = e.type === 'demon' ? '#ef4444' : (e.type === 'siren' ? '#c084fc' : '#64748b');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-18, 32);
+      ctx.quadraticCurveTo(-20, -18, 0, -30);
+      ctx.quadraticCurveTo(20, -18, 18, 32);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 鬼角與血紅眼
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(-6, -26); ctx.lineTo(-14, -40); ctx.lineTo(-1, -30);
+      ctx.moveTo(6, -26); ctx.lineTo(14, -40); ctx.lineTo(1, -30);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(4, -16, 6, 3);
+
+      // 血條
+      ctx.scale(e.facing, 1);
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(-20, -48, 40, 5);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-20, -48, 40 * Math.max(0, e.hp / e.maxHp), 5);
+      ctx.restore();
+    }
+
+    function drawTyrantBoss(b) {
+      ctx.save();
+      const cx = b.x + b.w / 2;
+      const cy = b.y + b.h / 2;
+      ctx.translate(cx, cy);
+
+      // 巨型暗紅氣場
+      const aura = ctx.createRadialGradient(0, 0, 20, 0, 0, 120);
+      aura.addColorStop(0, 'rgba(220, 38, 38, 0.45)');
+      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 120, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 帝王黑金重甲身軀
+      ctx.fillStyle = b.flashTimer > 0 ? '#ffffff' : '#14080c';
+      ctx.strokeStyle = b.staggered ? '#fde047' : '#dc2626';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(-45, 75);
+      ctx.lineTo(-32, -45);
+      ctx.lineTo(32, -45);
+      ctx.lineTo(45, 75);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 帝王平天冠冕旒
+      ctx.fillStyle = '#09090b';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(-36, -66, 72, 10);
+      ctx.strokeRect(-36, -66, 72, 10);
+
+      // 血紅雙眸
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-16, -34, 10, 5);
+      ctx.fillRect(6, -34, 10, 5);
+
+      // BOSS 頂部大血條
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(-60, -90, 120, 9);
+      ctx.fillStyle = b.staggered ? '#fde047' : '#dc2626';
+      ctx.fillRect(-60, -90, 120 * (b.hp / b.maxHp), 9);
+
+      ctx.font = 'bold 13px "Noto Serif TC", sans-serif';
+      ctx.fillStyle = '#fca5a5';
+      ctx.textAlign = 'center';
+      ctx.fillText(b.staggered ? '【破防！快上前揮劍！】' : '昏君之影', 0, -98);
+      ctx.restore();
+    }
+
+    function drawScrollShrine(s) {
+      const bob = Math.sin(frameCount * 0.08 + s.bobOffset) * 6;
+      ctx.save();
+      ctx.translate(s.x, s.y + bob);
+
+      // 金色光柱
+      const glow = ctx.createRadialGradient(0, 0, 5, 0, 0, 42);
+      glow.addColorStop(0, 'rgba(253, 224, 71, 0.7)');
+      glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 42, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 古卷軸造型
+      ctx.fillStyle = '#78350f';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(-14, -22, 28, 44, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = 'bold 12px "Noto Serif TC", sans-serif';
+      ctx.fillStyle = '#fef08a';
+      ctx.textAlign = 'center';
+      const label = s.isAwakening ? '天命覺醒祭壇' : (state.act === 1 ? SAGE_SEALS[s.sageIdx].name.split('・')[0] : '素養幻鏡');
+      ctx.fillText(label, 0, -32);
+      ctx.restore();
+    }
+
+    function drawTemptationOrb(t) {
+      const bob = Math.sin(frameCount * 0.1 + t.phase) * 5;
+      ctx.save();
+      ctx.translate(t.x, t.y + bob);
+      const glaze = ctx.createLinearGradient(-14,0,14,0);
+      glaze.addColorStop(0,'#4a214e');glaze.addColorStop(.45,'#b876a2');glaze.addColorStop(1,'#562d60');
+      ctx.fillStyle = glaze;ctx.strokeStyle='#efbdcb';ctx.lineWidth=1.4;
+      ctx.beginPath();
+      ctx.moveTo(-6,-13);ctx.lineTo(-5,-6);
+      ctx.bezierCurveTo(-23,6,-13,19,0,17);
+      ctx.bezierCurveTo(13,19,23,6,5,-6);
+      ctx.lineTo(6,-13);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#b15958';ctx.fillRect(-8,-16,16,5);
+      ctx.fillStyle='#f1cdb0';ctx.fillRect(-5,0,10,11);
+      ctx.fillStyle='#542841';ctx.font='bold 8px serif';ctx.textAlign='center';ctx.fillText('樂',0,9);
+
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#e879f9';
+      ctx.textAlign = 'center';
+      ctx.fillText(t.label, 0, -24);
+      ctx.restore();
+    }
+
+    function drawPortal(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y + 60);
+      const color = p.active ? '#34d399' : '#475569';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 28, 56, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.font = 'bold 12px "Noto Serif TC", sans-serif';
+      ctx.fillStyle = p.active ? '#6ee7b7' : '#94a3b8';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.active ? `▶ ${p.label}` : '（先破除本幕劍印）', 0, -68);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 10. 結算戰報畫面
+    // =========================================================================
+    function triggerEnding(type) {
+      gameRunning = false;
+      const modal = document.getElementById('endingModal');
+      modal.classList.remove('hidden');
+      document.getElementById('interact').classList.add('hidden');
+
+      const acc = state.totalAnswered > 0 ? Math.round((state.correctCount / state.totalAnswered) * 100) : 100;
+      const infoMap = {
+        true_end: {
+          badge: '真結局・完美通關',
+          title: '【天降大任・一代名相】',
+          comment: '你憑藉精湛的劍術與過人的文言智慧，斬破安樂幻境與昏君之影！正應驗了「生於憂患，而死於安樂也」！'
+        },
+        normal_end: {
+          badge: '普通結局・艱辛破陣',
+          title: '【動心忍性・孤勇劍客】',
+          comment: '你成功擊敗昏君之影，但途中仍受安樂誘惑影響。切記居安思危，方能立於不敗之地！'
+        },
+        ease_death: {
+          badge: '隱藏壞結局・安逸腐蝕 100%',
+          title: '【沉溺溫柔鄉・死於安樂】',
+          comment: '哀哉！你並非敗於強敵刀下，而是因貪圖安樂幻象導致腐蝕滿溢！這正是「死於安樂」的深刻警惕！'
+        },
+        hp_death: {
+          badge: '試煉失敗・心志耗盡',
+          title: '【困於心衡於慮・折戟沉沙】',
+          comment: '善用「影步衝刺（K/X）」閃避敵人攻擊，並可打開右上角《天命寶典》複習課文後再戰！'
+        }
+      };
+
+      const info = infoMap[type];
+      document.getElementById('endBadge').textContent = info.badge;
+      document.getElementById('endTitle').textContent = info.title;
+      document.getElementById('endComment').textContent = info.comment;
+      document.getElementById('endScore').textContent = state.score;
+      document.getElementById('endAcc').textContent = `${acc}%`;
+      document.getElementById('endCombo').textContent = state.maxCombo;
+      document.getElementById('endEase').textContent = `${state.ease}%`;
+
+      const listEl = document.getElementById('endWrongList');
+      if (state.wrongRecords.length === 0) {
+        listEl.innerHTML = `<div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-sm text-center font-bold">🎉 全場破陣零失誤！文武雙全！</div>`;
+      } else {
+        listEl.innerHTML = state.wrongRecords.map((w, i) => `
+          <div class="p-3 rounded-xl bg-gray-950 border border-red-500/30 text-xs space-y-1">
+            <div class="text-amber-300 font-bold">${i + 1}. [${w.stage}] ${w.question}</div>
+            <div class="text-red-400">✘ 你的選擇：${w.yourAns}</div>
+            <div class="text-emerald-400">✔ 正確答案：${w.correctAns}</div>
+            <div class="text-gray-300">💡 解析：${w.explain}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    buildAct(1);
+    worldReady = true;
+    let lastFrame;
+    let elapsed = 0;
+    function mainLoop(now) {
+      elapsed += Math.min(now - (lastFrame ?? now), 50);
+      lastFrame = now;
+      while (elapsed >= 1000/60) {
+        updateGame();
+        elapsed -= 1000/60;
+      }
+      renderGame();
+      requestAnimationFrame(mainLoop);
+    }
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>
